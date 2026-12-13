@@ -58,6 +58,57 @@ Les vraies données sont dans `../donnees/data/` (`train.npz`, `val.npz`, `test.
 - **Git** dès le premier jour, une branche par personne, des commits courts.
 - Ne mélangez jamais les splits : le découpage est fait **par sujet** (ou par jeu de données mais des coupes d'un même sujet ne doivent pas se retrouver à la fois dans le train et le test).
 
+## Workflow Git
+
+`main` est protégée : personne ne pousse directement dessus. Chacun travaille sur sa branche
+(`lucas`, `fadwa`, `jinane`) et passe par une Pull Request, qui doit être approuvée par **au moins
+une autre personne** avant d'être mergée. Un nouveau commit après approbation annule l'approbation.
+
+**1. Première fois : récupérer sa branche**
+
+```bash
+git clone https://github.com/lucas-science/Gen-IA-for-IRM-images.git
+cd Gen-IA-for-IRM-images
+git switch <prenom>
+```
+
+**2. Travailler sur sa branche**
+
+```bash
+git add <fichiers>
+git commit -m "feat: ajout du dataloader IRM"
+git push
+```
+
+**3. Ouvrir une PR vers `main`**
+
+```bash
+gh pr create --base main --head <prenom> --title "Dataloader IRM" --body "Ce que fait la PR"
+```
+
+Ou via le bouton **Compare & pull request** sur GitHub. Ajouter un ou deux reviewers.
+
+**4. Relecture**
+
+Le reviewer lit l'onglet *Files changed*, puis **Review changes** → **Approve** ou
+**Request changes**. Les corrections se font par de nouveaux commits sur la même branche (la PR se
+met à jour toute seule). Une fois approuvée : **Merge**.
+
+**5. Continuer sur sa branche après un merge**
+
+```bash
+git switch <prenom>
+git fetch origin
+git merge origin/main
+git push
+```
+
+**Bonnes pratiques**
+
+- `git fetch && git merge origin/main` régulièrement, pas seulement après un merge : moins de conflits.
+- Des PR petites et fréquentes, plus rapides à relire.
+- En cas de conflit : corriger les fichiers marqués, `git add`, puis `git commit`.
+
 ## Ressources
 
 - Lightning : [LightningModule](https://lightning.ai/docs/pytorch/stable/common/lightning_module.html),
