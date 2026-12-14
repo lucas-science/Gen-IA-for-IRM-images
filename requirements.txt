@@ -7,4 +7,5 @@ scikit-learn
 matplotlib
 tensorboard
 jupyter
+nbdime
 lpips           # requis par PerceptualLoss(network_type="alex") selon la version de MONAI
