@@ -16,6 +16,7 @@ Vous pouvez renommer, découper, ajouter des fichiers.
 ```bash
 python -m venv .venv && source .venv/bin/activate     # ou conda / uv
 pip install -r requirements.txt
+nbdime config-git --enable                            # diffs de notebooks lisibles (une fois par clone)
 python make_toy_data.py --out toy_data                # données jouet, quelques secondes
 ```
 
@@ -93,6 +94,14 @@ Ou via le bouton **Compare & pull request** sur GitHub. Ajouter un ou deux revie
 Le reviewer lit l'onglet *Files changed*, puis **Review changes** → **Approve** ou
 **Request changes**. Les corrections se font par de nouveaux commits sur la même branche (la PR se
 met à jour toute seule). Une fois approuvée : **Merge**.
+
+Les notebooks sont illisibles sur GitHub (JSON brut). Pour les relire en local, venv activé :
+
+```bash
+gh pr checkout <numero>
+git diff main...HEAD -- notebooks/                    # diff cellule par cellule
+nbdiff-web main HEAD -- notebooks/<fichier>.ipynb     # vue navigateur avec les figures
+```
 
 **5. Continuer sur sa branche après un merge**
 
