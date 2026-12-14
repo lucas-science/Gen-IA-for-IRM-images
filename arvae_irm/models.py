@@ -31,26 +31,33 @@ class VAE(nn.Module):
 
     def __init__(self, latent_size: int = 32, image_size: int = 256):
         super().__init__()
-        raise NotImplementedError
+        from monai.networks.nets import VarAutoEncoder
+        self.net = VarAutoEncoder(
+            spatial_dims=2, in_shape=(1, image_size, image_size), out_channels=1,
+            latent_size=latent_size, channels=(32, 64, 128, 256), strides=(2, 2, 2, 2),
+            num_res_units=2, norm="INSTANCE", use_sigmoid=True,
+        )
 
     def encode(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """(B, 1, H, W) dans [0, 1] -> ``(mu, logvar)``, deux tenseurs (B, D)."""
-        raise NotImplementedError
+        return self.net.encode_forward(x)
 
     def reparameterize(self, mu: torch.Tensor, logvar: torch.Tensor) -> torch.Tensor:
         """z = mu + sigma * epsilon, (B, D)."""
-        raise NotImplementedError
+        return mu.float() + torch.exp(0.5 * logvar.float()) * torch.randn_like(mu.float())
 
     def decode(self, z: torch.Tensor) -> torch.Tensor:
         """(B, D) -> (B, 1, H, W) dans [0, 1]."""
-        raise NotImplementedError
+        return self.net.decode_forward(z)
 
     def forward(self, x: torch.Tensor):
         """Renvoie ``(x_hat, mu, logvar, z)``."""
-        raise NotImplementedError
+        mu, logvar = self.encode(x)
+        z = self.reparameterize(mu, logvar) if self.training else mu
+        return self.decode(z), mu, logvar, z
 
 
-def vae_loss(x_hat, x, mu, logvar, beta: float = 1.0):
+def vae_loss(x_hat, x, mu, logvar, beta: float = 1.0, reconstruction: str = "l1"):
     """Reconstruction + beta * KL.
 
     Choisissez la réduction (somme ou moyenne sur les pixels) en connaissance de cause : elle
@@ -59,7 +66,13 @@ def vae_loss(x_hat, x, mu, logvar, beta: float = 1.0):
     Returns:
         ``(total, recon, kl)``, trois scalaires (à journaliser séparément).
     """
-    raise NotImplementedError
+    if reconstruction not in {"l1", "l2"}:
+        raise ValueError(reconstruction)
+    error = x_hat.float() - x.float()
+    recon = error.abs().mean() if reconstruction == "l1" else error.square().mean()
+    mu, logvar = mu.float(), logvar.float()
+    kl = -0.5 * (1 + logvar - mu.square() - logvar.exp()).sum(1).mean()
+    return recon + beta * kl, recon, kl
 
 
 def ar_regularization(

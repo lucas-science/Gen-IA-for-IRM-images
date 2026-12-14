@@ -1,0 +1,6 @@
+# Tested isolated environment; each run also records the full pip freeze.
+torch==2.6.0
+monai==1.4.0
+lightning==2.5.0
+numpy==1.26.4
+matplotlib==3.10.0
