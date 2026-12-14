@@ -1,5 +1,10 @@
 # Squelette du projet — AR-VAE + pseudo-oracle sur IRM T1
 
+La comparaison reproductible **VAE L1 / L2** est maintenant implémentée dans
+`train_vae.py` : voir [EXPERIMENTS.md](EXPERIMENTS.md) pour les commandes CUDA,
+les essais de batch 16/32, la mixed precision et les métriques cérébrales.
+Les modules AR-VAE et pseudo-oracle ci-dessous restent des squelettes.
+
 Ce dossier fournit :
 
 - une **structure** : des fichiers avec les fonctions attendues, leurs signatures et une docstring,
